@@ -1,65 +1,115 @@
-import Image from "next/image";
+"use client";
 
-export default function Home() {
+import { useEffect, useState } from "react";
+import { useAuth } from "@/context/AuthContext";
+import { useRouter } from "next/navigation";
+
+export default function HomePage() {
+  const { isAuthenticated, isLoading, getRedirectPath, user } = useAuth();
+  const router = useRouter();
+  const [debugInfo, setDebugInfo] = useState<any>({});
+
+  console.log("🏠 HomePage - État:", { isAuthenticated, isLoading, user });
+
+  useEffect(() => {
+    // REDIRECTION IMMÉDIATE DÉSACTIVÉE POUR TEST
+    // // Vérification immédiate du localStorage
+    // const token = localStorage.getItem("token");
+    // const userData = localStorage.getItem("user");
+    
+    // console.log("🔍 Vérification immédiate localStorage:");
+    // console.log("- Token:", token?.substring(0, 20) + "...");
+    // console.log("- UserData:", userData);
+
+    // if (token && userData) {
+    //   try {
+    //     const user = JSON.parse(userData);
+    //     console.log("- User parsé:", user);
+        
+    //     if (user.id && user.email && user.role) {
+    //       const path = user.role === "admin" ? "/dashboard/admin" : "/dashboard/archivist";
+    //       console.log("🚀 REDIRECTION IMMÉDIATE vers:", path);
+    //       window.location.href = path;
+    //       return;
+    //     }
+    //   } catch (e) {
+    //     console.error("Erreur parsing user:", e);
+    //   }
+    // }
+
+    const info = {
+      isLoading,
+      isAuthenticated,
+      user,
+      userRole: user?.role,
+      redirectPath: user ? getRedirectPath(user.role) : null,
+      localStorage_token: localStorage.getItem("token")?.substring(0, 20) + "...",
+      localStorage_user: localStorage.getItem("user")
+    };
+    setDebugInfo(info);
+    console.log("🔍 Debug info complet:", info);
+
+    if (!isLoading && (!isAuthenticated || !user)) {
+      console.log("🔄 Redirection vers login");
+      router.push("/login");
+    }
+  }, [isAuthenticated, isLoading, user, getRedirectPath, router]);
+
+  const testAdminAccess = () => {
+    console.log("🧪 Test d'accès admin direct");
+    window.location.href = "/dashboard/admin";
+  };
+
+  const testArchivistAccess = () => {
+    console.log("🧪 Test d'accès archivist direct");
+    window.location.href = "/dashboard/archivist";
+  };
+
+  const clearAllData = () => {
+    console.log("🧹 Nettoyage complet des données");
+    localStorage.clear();
+    window.location.reload();
+  };
+
+  const testNavigation = () => {
+    console.log("🧪 Test navigation avec router.push");
+    router.push("/dashboard/admin");
+  };
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <div className="min-h-screen flex items-center justify-center">
+      <div className="text-center space-y-4 max-w-md">
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto"></div>
+        <p className="mt-4 text-gray-600">Chargement...</p>
+        
+        {/* Debug Info */}
+        <div className="bg-gray-100 p-4 rounded text-left text-xs">
+          <h3 className="font-bold mb-2">🔍 Debug Info:</h3>
+          <pre>{JSON.stringify(debugInfo, null, 2)}</pre>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+
+        {/* Boutons de test */}
+        <div className="space-y-2">
+          <button
+            onClick={testAdminAccess}
+            className="w-full bg-red-500 text-white p-2 rounded hover:bg-red-600"
           >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+            🔐 Tester Accès Admin
+          </button>
+          <button
+            onClick={testArchivistAccess}
+            className="w-full bg-green-500 text-white p-2 rounded hover:bg-green-600"
           >
-            Documentation
-          </a>
+            🔐 Tester Accès Archivist
+          </button>
+          <button
+            onClick={clearAllData}
+            className="w-full bg-gray-500 text-white p-2 rounded hover:bg-gray-600"
+          >
+            🧹 Nettoyer Données
+          </button>
         </div>
-      </main>
+      </div>
     </div>
   );
 }
